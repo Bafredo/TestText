@@ -1,0 +1,2 @@
+ALTER TABLE api_keys
+    ADD COLUMN IF NOT EXISTS billing_plan TEXT NOT NULL DEFAULT '1_week';

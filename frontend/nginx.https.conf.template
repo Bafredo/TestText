@@ -1,0 +1,44 @@
+server {
+  listen 443 ssl;
+  server_name ${APP_SERVER_NAMES};
+
+  root /usr/share/nginx/html;
+  index index.html;
+
+  ssl_certificate ${NGINX_SSL_CERTIFICATE};
+  ssl_certificate_key ${NGINX_SSL_CERTIFICATE_KEY};
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_session_timeout 1d;
+  ssl_session_cache shared:SSL:10m;
+
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "SAMEORIGIN" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+  if (${DOLLAR}host != "${CANONICAL_HOST}") {
+    return 308 ${CANONICAL_URL}${DOLLAR}request_uri;
+  }
+
+  location /v1/ {
+    proxy_pass http://api:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Host ${DOLLAR}host;
+    proxy_set_header X-Real-IP ${DOLLAR}remote_addr;
+    proxy_set_header X-Forwarded-For ${DOLLAR}proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  location = /healthz {
+    proxy_pass http://api:8080/healthz;
+    proxy_http_version 1.1;
+    proxy_set_header Host ${DOLLAR}host;
+    proxy_set_header X-Real-IP ${DOLLAR}remote_addr;
+    proxy_set_header X-Forwarded-For ${DOLLAR}proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  location / {
+    try_files ${DOLLAR}uri ${DOLLAR}uri/ /index.html;
+  }
+}

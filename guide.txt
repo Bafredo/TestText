@@ -1,0 +1,320 @@
+DevSMS SDK Publishing Guide
+===========================
+
+This file explains how to publish all five SDK packages that were added under the sdks/ directory.
+
+Current package names
+---------------------
+
+1. Node.js
+   Package: @bafredo/devsms
+   Repo: github.com/Bafredo/devsms-node
+
+2. Python
+   Package: bafredo-devsms
+   Repo: github.com/Bafredo/devsms-python
+
+3. PHP
+   Package: bafredo/devsms
+   Repo: github.com/Bafredo/devsms-php
+
+4. Go
+   Module: github.com/Bafredo/devsms-go
+   Repo: github.com/Bafredo/devsms-go
+
+5. Java
+   Coordinates: io.github.bafredo:devsms
+   Repo: github.com/Bafredo/devsms-java
+
+
+Before you publish anything
+---------------------------
+
+1. Make sure all SDK source changes are committed in this monorepo.
+
+2. Decide the release version.
+   Example:
+   0.1.0
+
+3. If the version changes, update it in:
+   sdks/nodejs/package.json
+   sdks/python/pyproject.toml
+   sdks/java/pom.xml
+
+4. For PHP and Go, the version comes from the Git tag you push.
+
+5. Log into the registries you plan to use:
+   npm login
+   python3 -m twine --version
+   Packagist account ready
+   GitHub account with repo access
+   Maven credentials ready for GitHub Packages
+
+
+Step 1: Create the public repositories
+--------------------------------------
+
+Create these five empty public repositories first:
+
+1. Bafredo/devsms-node
+2. Bafredo/devsms-python
+3. Bafredo/devsms-php
+4. Bafredo/devsms-go
+5. Bafredo/devsms-java
+
+If using GitHub CLI:
+
+gh repo create Bafredo/devsms-node --public
+gh repo create Bafredo/devsms-python --public
+gh repo create Bafredo/devsms-php --public
+gh repo create Bafredo/devsms-go --public
+gh repo create Bafredo/devsms-java --public
+
+
+Step 2: Split each SDK out of this monorepo
+-------------------------------------------
+
+Run these from the root of this repository:
+
+git subtree split --prefix=sdks/nodejs -b release/sdk-nodejs
+git subtree split --prefix=sdks/python -b release/sdk-python
+git subtree split --prefix=sdks/php -b release/sdk-php
+git subtree split --prefix=sdks/go -b release/sdk-go
+git subtree split --prefix=sdks/java -b release/sdk-java
+
+
+Step 3: Push each SDK to its own repository
+-------------------------------------------
+
+git push git@github.com:Bafredo/devsms-node.git release/sdk-nodejs:main
+git push git@github.com:Bafredo/devsms-python.git release/sdk-python:main
+git push git@github.com:Bafredo/devsms-php.git release/sdk-php:main
+git push git@github.com:Bafredo/devsms-go.git release/sdk-go:main
+git push git@github.com:Bafredo/devsms-java.git release/sdk-java:main
+
+
+Step 4: Publish each package
+----------------------------
+
+Node.js package
+---------------
+
+Repo:
+github.com/Bafredo/devsms-node
+
+Package:
+@bafredo/devsms
+
+Publish:
+
+cd sdks/nodejs
+npm login
+npm publish --access public
+
+After publish, users install with:
+
+npm install @bafredo/devsms
+
+
+Python package
+--------------
+
+Repo:
+github.com/Bafredo/devsms-python
+
+Package:
+bafredo-devsms
+
+Publish:
+
+cd sdks/python
+python3 -m pip install --upgrade build twine
+python3 -m build
+python3 -m twine upload dist/*
+
+After publish, users install with:
+
+pip install bafredo-devsms
+
+
+PHP package
+-----------
+
+Repo:
+github.com/Bafredo/devsms-php
+
+Package:
+bafredo/devsms
+
+Publish:
+
+1. Make sure the repo has already been pushed to GitHub.
+2. Go into the standalone PHP repo, not the monorepo subtree branch.
+3. Tag the release:
+
+git tag v0.1.0
+git push origin v0.1.0
+
+4. Sign in to Packagist.
+5. Submit:
+   https://github.com/Bafredo/devsms-php
+6. Turn on the Packagist GitHub webhook so future tags sync automatically.
+
+After publish, users install with:
+
+composer require bafredo/devsms
+
+
+Go module
+---------
+
+Repo:
+github.com/Bafredo/devsms-go
+
+Module:
+github.com/Bafredo/devsms-go
+
+Publish:
+
+1. Make sure the repo is public.
+2. Tag the release in the Go repo:
+
+git tag v0.1.0
+git push origin v0.1.0
+
+3. Wait a few minutes for the public Go module proxy to index it.
+
+After publish, users install with:
+
+go get github.com/Bafredo/devsms-go@v0.1.0
+
+
+Java package
+------------
+
+Repo:
+github.com/Bafredo/devsms-java
+
+Coordinates:
+io.github.bafredo:devsms:0.1.0
+
+Current target:
+GitHub Packages
+
+Before publish:
+
+1. Create a GitHub personal access token with package publish access.
+2. Add Maven credentials in ~/.m2/settings.xml.
+3. The pom.xml already expects the server id:
+   github
+
+Example settings.xml entry:
+
+<settings>
+  <servers>
+    <server>
+      <id>github</id>
+      <username>YOUR_GITHUB_USERNAME</username>
+      <password>YOUR_GITHUB_TOKEN</password>
+    </server>
+  </servers>
+</settings>
+
+Publish:
+
+cd sdks/java
+mvn -DskipTests deploy
+
+After publish, consumers will need GitHub Packages access or you can later move the same coordinates to Maven Central.
+
+
+Recommended first release order
+-------------------------------
+
+1. Publish Node.js first
+2. Publish Python second
+3. Publish PHP third
+4. Publish Go fourth
+5. Publish Java fifth
+
+Why this order:
+Node and Python are the fastest to validate publicly.
+PHP and Go depend mostly on repo and tag setup.
+Java usually takes the most credential setup.
+
+
+Version bump checklist for later releases
+-----------------------------------------
+
+For version 0.1.1, 0.2.0, 1.0.0, and so on:
+
+1. Update versions in:
+   sdks/nodejs/package.json
+   sdks/python/pyproject.toml
+   sdks/java/pom.xml
+
+2. Commit the changes in this monorepo.
+
+3. Re-run subtree split for all SDKs:
+   git subtree split --prefix=sdks/nodejs -b release/sdk-nodejs
+   git subtree split --prefix=sdks/python -b release/sdk-python
+   git subtree split --prefix=sdks/php -b release/sdk-php
+   git subtree split --prefix=sdks/go -b release/sdk-go
+   git subtree split --prefix=sdks/java -b release/sdk-java
+
+4. Push those branches again to the matching repos.
+
+5. Publish again:
+   npm publish for Node
+   python build + twine upload for Python
+   git tag and push tag for PHP
+   git tag and push tag for Go
+   mvn deploy for Java
+
+
+If you change the owner or organization later
+---------------------------------------------
+
+If you do not want to publish under Bafredo later, update these files first:
+
+sdks/nodejs/package.json
+sdks/python/pyproject.toml
+sdks/php/composer.json
+sdks/go/go.mod
+sdks/java/pom.xml
+
+You will need to change the repo URLs and the package namespace or module path there before publishing.
+
+
+Practical notes
+---------------
+
+1. Publish from the standalone SDK repos after pushing them, not from this monorepo forever.
+
+2. Keep all SDKs on the same version at first. That will make docs and support much easier.
+
+3. Do not rename package names after first public release unless absolutely necessary.
+
+4. For PHP and Go, the release is largely tag-driven.
+
+5. For Java, GitHub Packages works first, but Maven Central is the better long-term public destination.
+
+
+Minimal release session example
+-------------------------------
+
+From this monorepo:
+
+git subtree split --prefix=sdks/nodejs -b release/sdk-nodejs
+git subtree split --prefix=sdks/python -b release/sdk-python
+git subtree split --prefix=sdks/php -b release/sdk-php
+git subtree split --prefix=sdks/go -b release/sdk-go
+git subtree split --prefix=sdks/java -b release/sdk-java
+
+git push git@github.com:Bafredo/devsms-node.git release/sdk-nodejs:main
+git push git@github.com:Bafredo/devsms-python.git release/sdk-python:main
+git push git@github.com:Bafredo/devsms-php.git release/sdk-php:main
+git push git@github.com:Bafredo/devsms-go.git release/sdk-go:main
+git push git@github.com:Bafredo/devsms-java.git release/sdk-java:main
+
+Then publish from each SDK repo or directory using the registry-specific commands above.

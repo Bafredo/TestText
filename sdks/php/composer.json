@@ -1,0 +1,23 @@
+{
+  "name": "bafredo/devsms",
+  "description": "Official DevSMS SDK for PHP",
+  "type": "library",
+  "homepage": "https://github.com/Bafredo/devsms-php",
+  "license": "MIT",
+  "autoload": {
+    "psr-4": {
+      "DevSMS\\": "src/"
+    }
+  },
+  "authors": [
+    {
+      "name": "Bafredo"
+    }
+  ],
+  "support": {
+    "source": "https://github.com/Bafredo/devsms-php"
+  },
+  "require": {
+    "php": ">=8.0"
+  }
+}

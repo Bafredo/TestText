@@ -1,0 +1,78 @@
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: devsms-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+
+  api:
+    image: devsms-api:deploy
+    build:
+      context: ./backend
+    container_name: devsms-api
+    restart: unless-stopped
+    depends_on:
+      mqtt:
+        condition: service_started
+    env_file:
+      - ./backend/.env.example
+    environment:
+      APP_ADDR: ":8080"
+      ALLOWED_ORIGIN: "${PUBLIC_BASE_URL:-https://localhost}"
+      ADMIN_EMAILS: "${ADMIN_EMAILS:-randomwan10@gmail.com,admin@example.com}"
+      DATABASE_URL: "${DATABASE_URL}"
+      MQTT_BROKER_URL: "tcp://mqtt:1883"
+      MQTT_CLIENT_ID: "devsms-api"
+      MQTT_DEVICE_JOB_TOPIC: "sms/send/{deviceId}"
+      MQTT_DEVICE_STATUS_TOPIC: "fampesa/notifications/sms/status"
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      SECRET_ENCRYPTION_KEY: "${SECRET_ENCRYPTION_KEY:-change-me-too-in-production}"
+      MPESA_BASE_URL: "${MPESA_BASE_URL:-https://sandbox.safaricom.co.ke}"
+      MPESA_MOCK_MODE: "${MPESA_MOCK_MODE:-false}"
+      MPESA_CALLBACK_URL: "${PUBLIC_BASE_URL:-https://localhost}/v1/payments/mpesa/callback"
+      PAYSTACK_BASE_URL: "${PAYSTACK_BASE_URL:-https://api.paystack.co}"
+      PAYSTACK_SECRET_KEY: "${PAYSTACK_SECRET_KEY:-}"
+      EMAIL_PROVIDER: "${EMAIL_PROVIDER:-sendgrid}"
+      SENDGRID_BASE_URL: "${SENDGRID_BASE_URL:-https://api.sendgrid.com}"
+      SENDGRID_API_KEY: "${SENDGRID_API_KEY:-}"
+      FRONTEND_BASE_URL: "${PUBLIC_BASE_URL:-https://localhost}"
+      REGISTRATION_OTP_VALIDITY: "${REGISTRATION_OTP_VALIDITY:-10m}"
+      SMTP_HOST: "${SMTP_HOST}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USERNAME: "${SMTP_USERNAME}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD}"
+      SMTP_FROM: "${SMTP_FROM}"
+      SMTP_FROM_EMAIL: "${SMTP_FROM_EMAIL}"
+    expose:
+      - "8080"
+
+  frontend:
+    image: devsms-frontend:deploy
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ""
+    container_name: devsms-frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      APP_DOMAIN: "${APP_DOMAIN:-localhost}"
+      APP_SERVER_NAMES: "${APP_SERVER_NAMES:-localhost}"
+      CANONICAL_HOST: "${CANONICAL_HOST:-localhost}"
+      CANONICAL_URL: "${CANONICAL_URL:-https://localhost}"
+      NGINX_TLS_MODE: "https"
+      NGINX_SSL_CERTIFICATE: "/etc/nginx/certs/fullchain.pem"
+      NGINX_SSL_CERTIFICATE_KEY: "/etc/nginx/certs/privkey.pem"
+    ports:
+      - "443:443"
+    volumes:
+      - "${TLS_CERT_PATH:-/etc/letsencrypt/live/localhost/fullchain.pem}:/etc/nginx/certs/fullchain.pem:ro"
+      - "${TLS_KEY_PATH:-/etc/letsencrypt/live/localhost/privkey.pem}:/etc/nginx/certs/privkey.pem:ro"

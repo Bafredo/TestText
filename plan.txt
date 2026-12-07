@@ -1,0 +1,71 @@
+Phase 1
+Objective: create control before adding big features.
+
+Checklist:
+- Pick the top 3 goals for the next 6-12 months: profit, reliability, support speed, or market expansion.
+- Define the KPIs you will use: delivery success rate, latency, retry success, support resolution time, churn, refund rate, gross margin per SMS, and failed-message rate.
+- Rank clients by revenue, traffic volume, complaint frequency, and strategic importance.
+- Map the full SMS journey from client request to final delivery receipt and list the main failure points.
+- Standardize support tickets into categories like delivery failure, latency, invalid numbers, route issue, billing, and compliance.
+- Assign clear owners for product, operations, support, finance, and compliance.
+- Build a provider and carrier contact list with escalation paths and response expectations.
+- Define minimum compliance rules for consent, opt-out, sender ID, template approval, and data retention.
+- Create a refund and service-credit policy so support and finance act consistently.
+- Start a weekly review for failures, top complaints, and lost revenue opportunities.
+
+Exit criteria:
+- You can explain why a message failed.
+- You know which clients matter most.
+- You know which problems are costing the most money or trust.
+- Every major issue has an owner.
+
+Phase 2
+Objective: make the business more reliable and more profitable.
+
+Checklist:
+- Secure backup provider relationships in your most important markets.
+- Define a routing policy by country and message type such as OTP, alerts, and marketing.
+- Define premium service tiers with different pricing and SLA expectations.
+- Create a fraud and abuse policy for spam, OTP abuse, fake signups, and unusual traffic spikes.
+- Create a client onboarding checklist so new accounts start with better sender IDs, approved templates, and cleaner lists.
+- Create a support investigation playbook with standard root-cause steps and customer response templates.
+- Define incident severity levels and who must be informed at each level.
+- Set a weekly operations review and a monthly margin review by route, client, and provider.
+- Set budget aside for redundancy, compliance work, support load, and incident response.
+- Start account health reviews for important customers so you catch churn risk early.
+
+Exit criteria:
+- Critical traffic has a fallback path.
+- Support can resolve common client issues faster and more consistently.
+- You can see which clients and routes are profitable.
+- Reliability decisions are no longer ad hoc.
+
+Phase 3
+Objective: future-proof the platform and prepare for scale.
+
+Checklist:
+- Define API and webhook versioning rules so future changes do not break clients.
+- Create a country expansion framework covering compliance, pricing, route quality, and sender rules.
+- Define reseller, agency, and white-label business rules if that is part of growth.
+- Create a business continuity plan for provider outage, queue backlog, data issues, and major incidents.
+- Set quarterly provider reviews for quality, pricing, disputes, and escalation performance.
+- Create internal training so support and ops are not dependent on one or two people.
+- Define audit and review cycles for compliance, refunds, abuse, and SLA performance.
+- Set executive review meetings for strategy, risk, and investment decisions.
+- Define which new channels matter next, such as WhatsApp, voice, or email fallback, and why.
+- Keep a living roadmap tied to revenue, risk reduction, and support efficiency.
+
+Exit criteria:
+- The business can grow without breaking support or operations.
+- New providers or channels can be added with less disruption.
+- Client trust improves because failures are easier to detect, explain, and resolve.
+- Leadership can make decisions using data, not guesswork.
+
+Best Order After Readiness
+Once Phase 1 is solid, the best feature order is:
+1. Message traceability and support visibility
+2. Failover and routing resilience
+3. Client self-service diagnostics
+4. Premium reliability tiers
+5. Fraud controls and compliance workflows
+6. Reseller or white-label expansion
